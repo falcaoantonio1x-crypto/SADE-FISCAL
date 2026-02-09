@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FISCAL AI Premium Engine — Plataforma</title>
+
+<style>
+  :root{
+    --p:#0f172a; --a:#2563eb;
+    --crit:#ef4444; --alto:#f97316; --medio:#eab308; --ok:#10b981;
+    --bg:#070a12; --bg2:#0b1020;
+    --line: rgba(255,255,255,.12);
+    --text:#eaf0ff; --muted:#a9b6d6;
+    --shadow: 0 18px 60px rgba(0,0,0,.45);
+    --r2:22px;
+  }
+  *{box-sizing:border-box;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+  body{
+    margin:0; color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 15% 10%, rgba(37,99,235,.22), transparent 48%),
+      radial-gradient(900px 600px at 85% 20%, rgba(16,185,129,.14), transparent 45%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    min-height:100vh;
+  }
+  .hidden{display:none !important;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 34px;}
+
+  /* ========= PASSWORD GATE ========= */
+  #gate{
+    position:fixed; inset:0; z-index:9999;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(900px 500px at 25% 20%, rgba(37,99,235,.25), transparent 55%),
+      radial-gradient(700px 500px at 75% 30%, rgba(16,185,129,.18), transparent 55%),
+      rgba(7,10,18,.92);
+    backdrop-filter: blur(8px);
+  }
+  .gateCard{
+    width:min(420px, 92vw);
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.06);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding:20px;
+    text-align:left;
+  }
+  .gateTop{display:flex; gap:12px; align-items:center; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.12);}
+  .gateLogo{
+    width:46px;height:46px;border-radius:18px;
+    background: linear-gradient(135deg, rgba(37,99,235,.95), rgba(16,185,129,.75));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: 0 12px 40px rgba(37,99,235,.20);
+  }
+  .gateTitle{margin:0; font-weight:950; letter-spacing:.2px; font-size:15px;}
+  .gateSub{margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.35;}
+  .gateBody{padding-top:14px;}
+  .gateBody label{display:block; font-size:12px; font-weight:900; color:var(--muted); text-transform:uppercase; margin-bottom:6px;}
+  .gateBody input{
+    width:100%; padding:12px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(0,0,0,.22);
+    color: var(--text);
+    outline:none;
+    font-size:14px;
+  }
+  .gateRow{display:flex; gap:10px; align-items:center; margin-top:12px;}
+  .gateBtn{
+    flex:1; border:none; cursor:pointer;
+    border-radius:14px; padding:12px 14px;
+    font-weight:950; text-transform:uppercase;
+    background: linear-gradient(90deg, rgba(37,99,235,1), rgba(16,185,129,1));
+    color:#081126;
+  }
+  .gateBtn:hover{transform: translateY(-1px);}
+  .gateHint{margin-top:10px;color:rgba(169,182,214,.9);font-size:12px;line-height:1.35;}
+  .gateErr{margin-top:10px;color:#fecaca;font-size:12px;font-weight:900;display:none;}
+
+  /* ========= TOP BAR ========= */
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    padding:14px 14px 18px;
+  }
+  .brand{display:flex; gap:12px; align-items:center;}
+  .logo{
+    width:42px;height:42px;border-radius:16px;
+    background: linear-gradient(135deg, rgba(37,99,235,.95), rgba(16,185,129,.75));
+    box-shadow: 0 10px 35px rgba(37,99,235,.18);
+    border:1px solid rgba(255,255,255,.18);
+    flex:0 0 auto;
+  }
+  .brand h1{margin:0; font-size:16px; letter-spacing:.2px; font-weight:900;}
+  .brand h1 span{opacity:.75;font-weight:500}
+  .brand p{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:999px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.04);
+    color:var(--muted); font-size:12px; white-space:nowrap;
+  }
+  .pill b{color:var(--text); font-weight:800}
+  .miniBtn{
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.03);
+    color: var(--text);
+    border-radius:999px;
+    padding:8px 10px;
+    cursor:pointer;
+    font-weight:900;
+    font-size:12px;
+  }
+  .miniBtn:hover{border-color: rgba(37,99,235,.55); transform: translateY(-1px);}
+
+  /* ========= HOME ========= */
+  .hero{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.04);
+    border-radius: var(--r2);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .heroTop{
+    padding:22px 18px 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border-bottom:1px solid var(--line);
+  }
+  .heroTop .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 10px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.15);
+    color:var(--muted);
+    font-size:12px;
+  }
+  .heroTop h2{
+    margin:14px 0 0;
+    font-size:20px;
+    font-weight:950;
+    letter-spacing:.2px;
+    line-height:1.2;
+  }
+  .heroTop h2 .accent{
+    background: linear-gradient(90deg, rgba(37,99,235,1), rgba(16,185,129,1));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .heroTop p{
+    margin:10px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.45;
+    max-width:980px;
+  }
+  .modules{
+    padding:18px;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:12px;
+  }
+  @media (min-width: 900px){ .modules{grid-template-columns: 1fr 1fr;} }
+  .modCard{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.03);
+    border-radius: var(--r2);
+    padding:16px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    transition: .15s ease;
+    cursor:pointer;
+  }
+  .modCard:hover{
+    border-color: rgba(37,99,235,.55);
+    transform: translateY(-1px);
+  }
+  .modIcon{
+    width:44px;height:44px;border-radius:16px;
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    flex:0 0 auto;
+  }
+  .modMeta{flex:1}
+  .modMeta .t{margin:0;font-weight:950;letter-spacing:.2px;}
+  .modMeta .d{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4;}
+  .tagSoon{
+    display:inline-flex; align-items:center;
+    padding:6px 10px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.16);
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+  .tagGo{
+    display:inline-flex; align-items:center;
+    padding:6px 10px; border-radius:999px;
+    border:1px solid rgba(16,185,129,.35);
+    background: rgba(16,185,129,.08);
+    color: rgba(234,240,255,.92);
+    font-size:11px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+  .footer{
+    margin-top:14px;
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+    padding:10px 0 0;
+  }
+
+  /* ========= MODULE SHELLS ========= */
+  .appShell{
+    margin-top:18px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.04);
+    border-radius: var(--r2);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .appTop{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  }
+  .backBtn{
+    cursor:pointer;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.03);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:14px;
+    font-weight:900;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .backBtn:hover{border-color: rgba(37,99,235,.55); transform: translateY(-1px);}
+
+  /* ========= FISCAL MODULE (LIGHT PANEL) ========= */
+  .appInner{background:#f8fafc;color:#0f172a;padding:0;}
+  .appMain{display:flex;gap:18px;padding:18px;overflow:hidden;}
+  @media (max-width: 980px){ .appMain{flex-direction:column;} }
+
+  .left{
+    flex:1;
+    padding-right:10px;
+    border-right:1px solid #e2e8f0;
+    overflow-y:auto;
+    max-height: calc(100vh - 260px);
+  }
+  @media (max-width: 980px){
+    .left{border-right:none; max-height:none; padding-right:0;}
+  }
+
+  .right{
+    flex:1.25;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    padding:18px;
+    position:relative;
+    overflow-y:auto;
+    max-height: calc(100vh - 260px);
+    box-shadow: 0 6px 22px rgba(0,0,0,.06);
+  }
+  @media (max-width: 980px){ .right{max-height:none;} }
+
+  .lock{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; color:#64748b;
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(4px);
+  }
+  .blurOut{filter:blur(12px);opacity:.25;pointer-events:none}
+
+  .form-group{margin-bottom:14px}
+  .lab{display:block;font-size:12px;font-weight:900;color:#64748b;text-transform:uppercase;margin-bottom:6px;}
+  .in,.ta{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:15px;outline:none;background:#fff;}
+  .ta{min-height:120px;resize:vertical}
+  .sub2{font-size:12px;color:#64748b;line-height:1.35;margin-top:6px}
+
+  .checks{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  }
+  @media (max-width: 520px){ .checks{grid-template-columns:1fr;} }
+  .item{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:10px 12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;font-size:13px;
+  }
+  .item input{margin-top:3px}
+  .item small{display:block;color:#64748b;margin-top:3px;line-height:1.25;font-size:12px}
+
+  .btn{width:100%;padding:14px;border:none;border-radius:14px;font-weight:950;text-transform:uppercase;cursor:pointer;}
+  .btnGo{background:#10b981;color:#fff;}
+  .btnGo:hover{background:#059669;transform: translateY(-1px);}
+  .btnPrint{background:#0f172a;color:#fff;margin-top:12px;}
+
+  .risk{
+    display:inline-block;padding:7px 14px;border-radius:999px;color:#fff;font-weight:950;font-size:12px;letter-spacing:.2px;
+  }
+  .box{
+    background:#f1f5f9;border-left:5px solid #0f172a;padding:14px;border-radius:14px;margin:14px 0;
+  }
+  .box h3{margin:0 0 6px;font-size:12px;color:#64748b;letter-spacing:.3px;text-transform:uppercase;}
+  .box p{margin:0;line-height:1.5}
+  .box ul{margin:8px 0 0 18px;line-height:1.55}
+  .box li{margin:6px 0}
+
+  .strats{display:flex;gap:10px;margin:10px 0 0;}
+  .sbtn{
+    flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:14px;background:#fff;
+    font-weight:950;cursor:pointer;font-size:12px;text-transform:uppercase;
+  }
+  .sbtn.active{border-color:#2563eb;background:#eff6ff;color:#2563eb;}
+
+  .price{
+    background:#0f172a;color:#fff;padding:16px;border-radius:18px;text-align:center;margin:14px 0;
+  }
+  .price .val{margin-top:6px;font-size:34px;font-weight:950;color:#60a5fa;}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:left;}
+  @media (max-width: 520px){ .split{grid-template-columns:1fr;} }
+  .pill2{
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.04);
+    border-radius:14px;padding:10px 12px;
+  }
+  .pill2 .t{font-size:11px;opacity:.85;text-transform:uppercase;font-weight:900}
+  .pill2 .v{margin-top:4px;font-size:16px;font-weight:950}
+  .note2{opacity:.75;font-size:12px;line-height:1.35;margin-top:10px}
+
+  .legal{
+    border-top:1px solid #e5e7eb;
+    padding-top:12px;
+    color:#334155;
+    font-size:13px;
+    line-height:1.6;
+  }
+  .legal strong{color:#0f172a}
+
+  @media print{
+    body{background:#fff}
+    header, .appTop, .left, .btn, .strats, #gate, #home, #homeFooter, #empty {display:none !important;}
+    .wrap{padding:0}
+    #fiscalApp{border:none; box-shadow:none}
+    .appInner{padding:0}
+    .right{max-height:none; box-shadow:none}
+    .lock{display:none !important;}
+  }
+</style>
+</head>
+
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate">
+  <div class="gateCard">
+    <div class="gateTop">
+      <div class="gateLogo"></div>
+      <div>
+        <div class="gateTitle">FISCAL AI Premium Engine</div>
+        <div class="gateSub">Acesso restrito • sistema de apoio à decisão estratégica</div>
+      </div>
+    </div>
+    <div class="gateBody">
+      <label>Senha de acesso</label>
+      <input id="gatePass" type="password" placeholder="Digite a senha" autocomplete="current-password" />
+      <div class="gateRow">
+        <button class="gateBtn" onclick="unlock()">Entrar</button>
+      </div>
+      <div id="gateErr" class="gateErr">Senha incorreta.</div>
+      <div class="gateHint">Obs.: senha em front-end. Para segurança real, precisa backend.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1><span>FISCAL AI</span> Premium Engine</h1>
+        <p>Plataforma de apoio à decisão estratégica</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="pill"><b>José Falcão</b> • Negociações Regulatórias & Risco Operacional</div>
+      <button class="miniBtn" onclick="lockNow()">Sair</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="home" class="hero">
+    <div class="heroTop">
+      <div class="kicker">⚡ Sistema de Apoio à Decisão</div>
+      <h2>
+        Bem-vindo ao <span class="accent">sistema de apoio à decisão estratégica</span> desenvolvido por
+        <span style="white-space:nowrap">José Falcão</span>
+      </h2>
+      <p>
+        Bem vindo ao sistema de apoio a decisão estratégica desenvolvido por José Falcão, especialista em negociações regulatórias e risco operacional.
+        <br><b>Selecione o item desejado:</b>
+      </p>
+    </div>
+
+    <div class="modules">
+      <div class="modCard" onclick="openModule('fiscal')">
+        <div class="modIcon">📑</div>
+        <div class="modMeta">
+          <p class="t">FISCAL</p>
+          <p class="d">Diagnóstico, classificação de risco, estratégia e proposta. Pronto para uso.</p>
+        </div>
+        <div class="tagGo">ABRIR</div>
+      </div>
+
+      <div class="modCard" onclick="openModule('bancario')">
+        <div class="modIcon">🏦</div>
+        <div class="modMeta">
+          <p class="t">BANCÁRIO</p>
+          <p class="d">Em construção. Espaço reservado para rotas de negociação e risco bancário.</p>
+        </div>
+        <div class="tagSoon">EM BREVE</div>
+      </div>
+
+      <div class="modCard" onclick="openModule('trabalhista')">
+        <div class="modIcon">🧾</div>
+        <div class="modMeta">
+          <p class="t">TRABALHISTA</p>
+          <p class="d">Em construção. Espaço reservado para conformidade e proteção trabalhista.</p>
+        </div>
+        <div class="tagSoon">EM BREVE</div>
+      </div>
+
+      <div class="modCard" onclick="openModule('financeiro')">
+        <div class="modIcon">📊</div>
+        <div class="modMeta">
+          <p class="t">FINANCEIRO</p>
+          <p class="d">Em construção. Espaço reservado para análise de caixa e estruturação de planos.</p>
+        </div>
+        <div class="tagSoon">EM BREVE</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="homeFooter" class="footer">Desenvolvido por José Falcão</div>
+
+  <!-- EMPTY PLACEHOLDER -->
+  <section id="empty" class="appShell hidden">
+    <div class="appTop">
+      <div class="pill"><b id="emptyTitle">MÓDULO</b> • em construção</div>
+      <button class="backBtn" onclick="goHome()">← Voltar</button>
+    </div>
+    <div style="padding:20px;color:var(--muted);">
+      <div style="border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:22px; padding:18px;">
+        <div style="font-weight:950;color:var(--text); font-size:16px;">Em breve</div>
+        <div style="margin-top:8px; line-height:1.5;">
+          Este módulo está reservado e ficará vazio por ora. Quando tu decidir, a gente estrutura o motor e os templates aqui.
+        </div>
+        <div class="footer" style="margin-top:10px;">Desenvolvido por José Falcão</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FISCAL APP -->
+  <section id="fiscalApp" class="appShell hidden">
+    <div class="appTop">
+      <div class="pill"><b>FISCAL AI Premium Engine</b> • módulo fiscal</div>
+      <button class="backBtn" onclick="goHome()">← Voltar</button>
+    </div>
+
+    <div class="appInner">
+      <div class="appMain">
+        <section class="left">
+          <div class="form-group">
+            <span class="lab">Contribuinte</span>
+            <input id="name" class="in" placeholder="Empresa / Pessoa Física" />
+          </div>
+
+          <div class="form-group">
+            <span class="lab">Valor do passivo (R$)</span>
+            <input id="value" class="in" placeholder="R$ 0,00" oninput="mask(this)" />
+          </div>
+
+          <div class="form-group">
+            <span class="lab">Gatilhos / contexto do caso</span>
+            <div class="checks">
+              <div class="item"><input type="checkbox" id="x_exec" />
+                <div><b>Execução fiscal em andamento</b><small>Indício de judicialização e risco de atos constritivos.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_penhora" />
+                <div><b>Penhora / constrição</b><small>Risco patrimonial efetivo (valores/bens/recebíveis).</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_sisbajud" />
+                <div><b>Contas bloqueadas (SISBAJUD)</b><small>Impacto direto no caixa e na operação.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_bens" />
+                <div><b>Bloqueio de bens / restrição</b><small>Ex.: restrição de veículo, indisponibilidade, etc.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_certidao" />
+                <div><b>Precisa de certidão negativa</b><small>Regularidade fiscal como requisito do negócio.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_licit" />
+                <div><b>Licitação / contrato público</b><small>Exigência de habilitação e regularidade.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_regul" />
+                <div><b>Regulamentação com órgão público</b><small>Ex.: ANTT, IBAMA, prefeitura, autarquia etc.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_fat" />
+                <div><b>Baixa de faturamento / crise de caixa</b><small>Agrava urgência e necessidade de previsibilidade.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_prot" />
+                <div><b>Protesto / restrição cadastral</b><small>Impacto comercial/reputacional.</small></div>
+              </div>
+              <div class="item"><input type="checkbox" id="x_prazos" />
+                <div><b>Prazos urgentes / intimação recente</b><small>Pressão temporal real.</small></div>
+              </div>
+            </div>
+            <div class="sub2">Esses itens alimentam a classificação automática. O risco não é selecionado manualmente.</div>
+          </div>
+
+          <div class="form-group">
+            <span class="lab">Relato do problema (texto livre)</span>
+            <textarea id="text" class="ta" placeholder="sisbajud, penhora, oficial de justiça, licitação, certidão, baixa de faturamento..."></textarea>
+            <div class="sub2">O motor usa palavras-chave + gatilhos para classificar o risco e gerar a fundamentação.</div>
+          </div>
+
+          <button class="btn btnGo" onclick="analisar()">Analisar estratégias ⚡</button>
+        </section>
+
+        <section class="right">
+          <div id="lock" class="lock">🔒 Aguardando análise técnica</div>
+
+          <div id="out" class="blurOut">
+            <span id="risk" class="risk">--</span>
+
+            <div class="box">
+              <h3>Síntese do diagnóstico</h3>
+              <p id="sum" style="font-weight:950;font-size:16px"></p>
+              <p id="det" style="margin-top:8px;color:#334155"></p>
+            </div>
+
+            <span class="lab">Estratégia</span>
+            <div class="strats">
+              <button id="s-cons" class="sbtn" onclick="setStrat('cons')">Conservadora</button>
+              <button id="s-reco" class="sbtn active" onclick="setStrat('reco')">Recomendada</button>
+              <button id="s-agre" class="sbtn" onclick="setStrat('agre')">Agressiva</button>
+            </div>
+
+            <div class="box">
+              <h3>O que vamos fazer</h3>
+              <p id="str-desc" style="font-weight:800"></p>
+              <div id="acts"></div>
+            </div>
+
+            <div class="price">
+              <div style="opacity:.9;font-size:12px;text-transform:uppercase;font-weight:950">Investimento mensal (12 meses)</div>
+              <div class="val" id="mval">R$ 0,00</div>
+              <div id="tval" style="opacity:.75;margin-top:6px"></div>
+
+              <div class="split">
+                <div class="pill2">
+                  <div class="t">Assessoria padrão</div>
+                  <div class="v" id="assv">R$ 199,99</div>
+                </div>
+                <div class="pill2">
+                  <div class="t">Operação técnica</div>
+                  <div class="v" id="opv">R$ 0,00</div>
+                </div>
+              </div>
+
+              <div class="note2">
+                Assessoria padrão fixa. O restante compõe a operação técnica (execução do plano, análises, rotas e acompanhamento).
+              </div>
+            </div>
+
+            <div class="legal">
+              <strong>Fundamentação técnica aplicada</strong>
+              <div id="legal" style="margin-top:10px"></div>
+              <div style="margin-top:12px;opacity:.9">
+                <strong>Notas gerais:</strong> Parecer preliminar, sujeito a auditoria documental e checagens em sistemas oficiais.
+                A rota final depende da fase (administrativa x judicial), natureza do crédito e evidências. Não há promessa de resultado.
+              </div>
+            </div>
+
+            <button class="btn btnPrint" onclick="window.print()">Imprimir parecer</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* ===== Password Gate ===== */
+  const MASTER_PASS = "joséfalcao";
+  const SESSION_KEY = "jf_gate_ok";
+
+  function unlock(){
+    const v = (document.getElementById("gatePass").value || "").trim();
+    const err = document.getElementById("gateErr");
+    if(v === MASTER_PASS){
+      localStorage.setItem(SESSION_KEY, "1");
+      document.getElementById("gate").style.display = "none";
+      err.style.display = "none";
+      document.getElementById("gatePass").value = "";
+      window.scrollTo(0,0);
+    } else {
+      err.style.display = "block";
+    }
+  }
+  function lockNow(){
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById("gate").style.display = "flex";
+    goHome();
+  }
+  (function(){
+    const ok = localStorage.getItem(SESSION_KEY) === "1";
+    if(ok) document.getElementById("gate").style.display = "none";
+  })();
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Enter" && document.getElementById("gate").style.display !== "none"){
+      unlock();
+    }
+  });
+
+  /* ===== Routing ===== */
+  function openModule(m){
+    if(m === 'fiscal'){
+      document.getElementById('home').classList.add('hidden');
+      document.getElementById('homeFooter').classList.add('hidden');
+      document.getElementById('empty').classList.add('hidden');
+      document.getElementById('fiscalApp').classList.remove('hidden');
+      window.scrollTo(0,0);
+    } else {
+      document.getElementById('home').classList.add('hidden');
+      document.getElementById('homeFooter').classList.add('hidden');
+      document.getElementById('fiscalApp').classList.add('hidden');
+      document.getElementById('empty').classList.remove('hidden');
+      document.getElementById('emptyTitle').innerText = m.toUpperCase();
+      window.scrollTo(0,0);
+    }
+  }
+  function goHome(){
+    document.getElementById('fiscalApp').classList.add('hidden');
+    document.getElementById('empty').classList.add('hidden');
+    document.getElementById('home').classList.remove('hidden');
+    document.getElementById('homeFooter').classList.remove('hidden');
+    window.scrollTo(0,0);
+  }
+
+  /* ===== Fiscal module logic ===== */
+  const ASSESSORIA_FIXA = 199.99;
+  let strat = "reco";
+  let risk = "MEDIO";
+
+  const KW = {
+    crit: [
+      "sisbajud","bacenjud","bloqueio","conta bloqueada","contas bloqueadas","penhora","arresto","sequestro",
+      "leilao","leilão","oficial de justiça","constricao","constrição","indisponibilidade","restricao judicial","restrição judicial"
+    ],
+    alto: [
+      "execucao fiscal","execução fiscal","execucao","execução","ajuizada","cda","citacao","citação","intimacao","intimação",
+      "protesto","serasa","spc","cartorio","cartório","divida ativa","dívida ativa","renajud"
+    ],
+    medio: [
+      "cnd","certidao","certidão","cpd-en","licitação","licitacao","regularidade fiscal","antt","ibama",
+      "prefeitura","autarquia","conselho","parcelamento","simples nacional","exclusao","exclusão","reenquadramento",
+      "baixa de faturamento","queda de faturamento","crise de caixa","sem caixa","fluxo de caixa"
+    ]
+  };
+
+  const STR = {
+    cons: {
+      m: 1.00,
+      desc: "Rota direta de regularização e previsibilidade, com mínima fricção e foco em continuidade do negócio.",
+      atos: [
+        "Triagem do passivo e organização por prioridade (caixa, certidão, riscos imediatos).",
+        "Definição do caminho de regularização/negociação mais aderente ao cenário.",
+        "Checklist de pendências que travam regularidade e impactos operacionais.",
+        "Acompanhamento mensal e ajustes conforme evolução do caso."
+      ]
+    },
+    reco: {
+      m: 1.35,
+      desc: "Atuação técnica completa orientada a risco: estabiliza o cenário e melhora o custo total com governança do caso.",
+      atos: [
+        "Mapeamento de risco (judicialização, travas, constrições) e plano por etapas.",
+        "Organização documental e narrativa técnica para sustentar pedidos e negociações.",
+        "Estratégia para reduzir pressão operacional e recuperar previsibilidade.",
+        "Monitoramento e replanejamento mensal com base em eventos do caso."
+      ]
+    },
+    agre: {
+      m: 1.70,
+      desc: "Intervenção rápida e intensa para conter impacto operacional e recuperar margem de manobra (quando justificado).",
+      atos: [
+        "Resposta imediata para conter dano (prioridade: caixa e operação).",
+        "Atuação técnica reforçada com cadência curta e decisões rápidas.",
+        "Estruturação agressiva por etapas: conter → estabilizar → otimizar condição.",
+        "Acompanhamento próximo e ajustes contínuos do plano."
+      ]
+    }
+  };
+
+  const BASE_NORM = [
+    "CTN, art. 151: hipóteses de suspensão da exigibilidade (ex.: parcelamento; e, no contencioso, medidas cuja eficácia dependa de decisão competente).",
+    "Lei nº 6.830/80 (LEF): rito da execução fiscal e atos típicos (citação, penhora, avaliação e expropriação).",
+    "CPC (aplicação subsidiária): tutela de urgência e instrumentos processuais para contenção de risco, quando cabíveis.",
+    "A rota final depende da fase de cobrança, natureza do crédito e documentação disponível."
+  ];
+
+  const FUND = {
+    cons: {
+      MEDIO: [
+        "Foco em regularização e previsibilidade: reduzir atrito e manter regularidade operacional.",
+        "Priorização de medidas que evitem escalada do passivo e travas de certidão/contratos."
+      ],
+      ALTO: [
+        "Com sinais de execução/pressão, prioriza estabilização e regularização estruturada, com mínimo litígio.",
+        "Ênfase em controle de prazos e redução de risco operacional por gestão do caso."
+      ],
+      CRITICO: [
+        "Com risco imediato (bloqueio/penhora/contas bloqueadas), atua para reduzir impacto operacional sem prometer reversão automática.",
+        "Plano de contenção + reorganização do cenário para viabilizar regularização com previsibilidade."
+      ]
+    },
+    reco: {
+      MEDIO: [
+        "Inclui auditoria técnica do passivo (origem, composição, encargos) e seleção da rota mais eficiente.",
+        "Objetivo: melhorar custo total e reduzir vulnerabilidades sem assumir riscos desnecessários."
+      ],
+      ALTO: [
+        "Adiciona análise de risco processual e consistência dos atos/títulos, sem presunção de nulidade.",
+        "Objetivo: conter escalada (restrições/penhoras) e reconstruir controle do cenário para regularização."
+      ],
+      CRITICO: [
+        "Prioriza contenção + estabilização: reduzir dano operacional e recuperar governança do caso.",
+        "Estrutura medidas compatíveis com o rito aplicável e evidências documentais disponíveis."
+      ]
+    },
+    agre: {
+      MEDIO: [
+        "Só é indicada com justificativa concreta (janela estratégica, travas severas ou escalada iminente).",
+        "Busca acelerar controle do cenário com medidas mais incisivas e cadência curta."
+      ],
+      ALTO: [
+        "Com execução e escalada, assume postura de intervenção rápida para recuperar margem de manobra.",
+        "Pode envolver medidas de urgência quando cabíveis, sempre com base documental."
+      ],
+      CRITICO: [
+        "Resposta imediata para conter dano (caixa/operacional) e atuar pelo caminho mais rápido defensável.",
+        "Atuação intensa orientada a risco, com reavaliação contínua conforme eventos do caso."
+      ]
+    }
+  };
+
+  function mask(i){
+    let v=i.value.replace(/\D/g,"");
+    v=(v/100).toFixed(2).replace(".",",");
+    v=v.replace(/(\d)(?=(\d{3})+(?!\d))/g,"$1.");
+    i.value="R$ "+v;
+  }
+
+  function analyzeTextScore(txt){
+    const t=(txt||"").toLowerCase();
+    let score=0;
+    if(KW.crit.some(k=>t.includes(k))) score+=6;
+    if(KW.alto.some(k=>t.includes(k))) score+=3;
+    if(KW.medio.some(k=>t.includes(k))) score+=1;
+    return score;
+  }
+
+  function analyzeChecksScore(){
+    let s=0;
+    const exec=document.getElementById("x_exec").checked;
+    const penh=document.getElementById("x_penhora").checked;
+    const sisb=document.getElementById("x_sisbajud").checked;
+    const bens=document.getElementById("x_bens").checked;
+    const cert=document.getElementById("x_certidao").checked;
+    const lic=document.getElementById("x_licit").checked;
+    const reg=document.getElementById("x_regul").checked;
+    const fat=document.getElementById("x_fat").checked;
+    const prot=document.getElementById("x_prot").checked;
+    const praz=document.getElementById("x_prazos").checked;
+
+    if(sisb) s+=7;
+    if(penh) s+=6;
+    if(exec) s+=4;
+    if(bens) s+=3;
+    if(cert) s+=2;
+    if(lic)  s+=2;
+    if(reg)  s+=2;
+    if(prot) s+=2;
+    if(fat)  s+=2;
+    if(praz) s+=2;
+
+    if(exec && penh) s+=4;
+    if(exec && sisb) s+=4;
+    return s;
+  }
+
+  function classificarRisco(totalScore){
+    if(totalScore>=12) return "CRITICO";
+    if(totalScore>=6) return "ALTO";
+    return "MEDIO";
+  }
+
+  function setRiskUI(r){
+    const el=document.getElementById("risk");
+    el.innerText="RISCO " + (r==="CRITICO" ? "CRÍTICO" : r);
+    el.style.background = r==="CRITICO" ? "var(--crit)" : r==="ALTO" ? "var(--alto)" : "var(--medio)";
+
+    const sum=document.getElementById("sum");
+    const det=document.getElementById("det");
+
+    if(r==="CRITICO"){
+      sum.innerText="ALTA VULNERABILIDADE OPERACIONAL E PATRIMONIAL";
+      det.innerText="Sinais de constrição e risco imediato (bloqueio/penhora/contas bloqueadas). Prioridade: conter impacto e recuperar previsibilidade.";
+    } else if(r==="ALTO"){
+      sum.innerText="PRESSÃO JUDICIAL / TRAVAS OPERACIONAIS RELEVANTES";
+      det.innerText="Sinais de judicialização e/ou restrições que tendem a escalar. Prioridade: estabilizar cenário e construir rota de regularização com controle.";
+    } else {
+      sum.innerText="CENÁRIO CONTROLÁVEL COM PLANEJAMENTO";
+      det.innerText="Sem sinais críticos evidentes. Prioridade: previsibilidade, regularidade e melhor condição econômica global.";
+    }
+  }
+
+  function fmtList(items){
+    return `<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+  }
+
+  function renderActs(){
+    document.getElementById("acts").innerHTML = fmtList(STR[strat].atos);
+  }
+
+  function renderLegal(){
+    const rKey = risk;
+    let html="";
+
+    const exec=document.getElementById("x_exec").checked;
+    const penh=document.getElementById("x_penhora").checked;
+    const sisb=document.getElementById("x_sisbajud").checked;
+
+    if(exec && (penh || sisb)){
+      html += `
+        <div class="box" style="border-left-color:#2563eb;background:#eef2ff">
+          <h3>Ponto técnico relevante</h3>
+          <p>
+            Em cenário de <b>execução fiscal</b> com <b>penhora/bloqueio</b>, é comum que, após a citação/intimação,
+            o contribuinte seja instado a <b>pagar, parcelar ou garantir o débito</b>.
+            Seguir um desses caminhos facilita a <b>demonstração de boa-fé</b> e organização do passivo,
+            elemento relevante para sustentar tratativas e buscar condições mais adequadas conforme o caso.
+          </p>
+        </div>`;
+    }
+
+    html += `
+      <div style="margin-top:10px">
+        <strong>Aplicação ao caso (estratégia ${strat.toUpperCase()} / risco ${rKey}):</strong>
+        ${fmtList(FUND[strat][rKey])}
+      </div>
+      <div style="margin-top:10px">
+        <strong>Base normativa e técnica:</strong>
+        ${fmtList(BASE_NORM)}
+      </div>
+    `;
+    document.getElementById("legal").innerHTML = html;
+  }
+
+  function parseBRL(input){
+    const raw=(input||"").replace(/[^\d]/g,"");
+    return (parseFloat(raw)||0)/100;
+  }
+
+  function calcPricing(valorPassivo){
+    const rate = (risk==="CRITICO") ? 0.0045 : (risk==="ALTO") ? 0.0032 : 0.0020;
+    const fixed = (risk==="CRITICO") ? 1800 : (risk==="ALTO") ? 900 : 450;
+
+    let mensalBase = (valorPassivo * rate) + fixed;
+    let mensal = mensalBase * STR[strat].m;
+
+    const minMensal = 900;
+    if(mensal < minMensal) mensal = minMensal;
+
+    const assess = ASSESSORIA_FIXA;
+    const oper = Math.max(0, mensal - assess);
+    return { mensal, assess, oper, total: mensal*12 };
+  }
+
+  function analisar(){
+    const vStr=document.getElementById("value").value;
+    if(!vStr || vStr==="R$ 0,00") return alert("Insere o valor do passivo.");
+    document.getElementById("lock").style.display="none";
+    document.getElementById("out").classList.remove("blurOut");
+    calcularTudo();
+  }
+
+  function setStrat(s){
+    strat=s;
+    document.querySelectorAll(".sbtn").forEach(b=>b.classList.remove("active"));
+    document.getElementById("s-"+s).classList.add("active");
+    calcularTudo();
+  }
+
+  function calcularTudo(){
+    const valor=parseBRL(document.getElementById("value").value);
+    const txtScore=analyzeTextScore(document.getElementById("text").value);
+    const chkScore=analyzeChecksScore();
+    const totalScore=txtScore+chkScore;
+
+    risk=classificarRisco(totalScore);
+
+    setRiskUI(risk);
+    document.getElementById("str-desc").innerText=STR[strat].desc;
+    renderActs();
+
+    const p=calcPricing(valor);
+    document.getElementById("mval").innerText=p.mensal.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    document.getElementById("tval").innerText="Total contrato (12 meses): "+p.total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    document.getElementById("assv").innerText=p.assess.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    document.getElementById("opv").innerText=p.oper.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+    renderLegal();
+  }
+</script>
+</body>
+</html>
